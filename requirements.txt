@@ -1,0 +1,17 @@
+# TakeMeter — Python dependencies
+#
+# Groq inference + env loading + data wrangling (pinned for reproducibility)
+groq==0.15.0
+python-dotenv==1.0.1
+pandas
+
+# ML / model training + UI stack.
+# NOTE: torch and transformers are heavy — intended for Colab or a local GPU/CPU run.
+transformers>=4.38.0
+datasets>=2.18.0
+scikit-learn>=1.4.0
+torch>=2.2.0
+gradio>=4.20.0
+matplotlib>=3.8.0
+nbformat>=5.9.0
+pytest>=8.0.0

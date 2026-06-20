@@ -1,0 +1,14 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Trained model artifacts
+model/
+
+# Jupyter
+.ipynb_checkpoints/
