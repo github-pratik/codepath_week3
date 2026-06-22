@@ -4,6 +4,8 @@
 
 Built by fine-tuning `distilbert-base-uncased` on a 360-post labeled corpus (240 clean exemplars + 120 deliberately adversarial boundary cases), and benchmarked against a Groq `llama-3.3-70b-versatile` zero-shot baseline.
 
+🎥 **Demo video (3–5 min):** https://www.loom.com/share/ad6a6d12c492400a9392ea2f53579e98
+
 > **Metrics note.** Training + evaluation were run **locally** (CPU) end-to-end — every number in the *Full Evaluation Report* below is real, auto-inserted from `outputs/evaluation_results.json` via `scripts/backfill_readme.py`. **No metrics in this README are invented.** Per-example confidences, the calibration curve, and the sample table are all populated from that run. (The same pipeline also runs on Colab — see [`RUN_ON_COLAB.md`](RUN_ON_COLAB.md).)
 
 ---
