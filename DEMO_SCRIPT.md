@@ -2,7 +2,7 @@
 
 Goal: show the classifier working live, narrate one correct and one incorrect prediction, then walk the evaluation report. Keep it tight.
 
-**Setup before recording:** `python app.py` running (Gradio open in a browser tab), `README.md` already backfilled, `outputs/confusion_matrix.png` available.
+**Setup before recording:** the model is already trained in `./model/`, so `python app.py` works live (Gradio in a browser tab). Have `README.md` (backfilled), `outputs/confusion_matrix.png`, and `outputs/calibration.png` open in tabs.
 
 ---
 
@@ -33,20 +33,26 @@ Use post #1 (argument).
 ---
 
 ## Beat 4 — Narrate one INCORRECT prediction (~45s)
-Use a real misclassification from `scripts/error_analysis.py` (most live in the argument↔opinion cell). If demoing live, use boundary post #4.
-> "Here's where it struggles. This Mac DeMarco post is really **opinion** — 'sound the same' and 'lazy' are vague restatements, not checkable facts. But it *looks* argued because it has reason-clauses, so the model can over-call it **argument**. This is exactly the 'thin-justification' edge case we flagged in the taxonomy — and it's the same cell where human annotators disagree most."
+Use the model's single real miss (from `scripts/error_analysis.py` / `outputs/error_patterns.md`). Paste this short post into the app:
+> *"obsessed obsessed obsessed cannot stop playing this."*
+
+> "Here's the one post it got wrong — out of 54. This is really a **reaction**: pure affect, no rankable verdict, no named object. The model called it **opinion** — but look, at only **0.44 confidence**, it basically flagged its own uncertainty. The post is so short there are no structural cues — no technique, no comparison — just raw enthusiasm, and that emotional register overlaps with a strong opinion. It's a length-and-affect failure, the reaction↔opinion edge, not the argument boundary."
 
 ---
 
-## Beat 5 — Walk the evaluation report (~60s)
-Open `README.md` → *Full Evaluation Report*, and `outputs/confusion_matrix.png`.
-> "Headline metric is **macro-F1**, not accuracy — because in the wild this corpus skews ~50/30/20 opinion/reaction/argument, so accuracy would reward ignoring the rare **argument** class. We report a full per-class table; the non-negotiable gates are argument F1 ≥ 0.70 and argument recall ≥ 0.75. Here's the confusion matrix — note the argument↔opinion cell carries most of the error, which matches the boundary we just saw. And the fine-tuned model beats the Groq zero-shot baseline by at least +0.10 macro-F1, which was our acceptance gate against prompting alone."
+## Beat 5 — Walk the evaluation report (~75s)
+Open `README.md` → *Full Evaluation Report*, plus `outputs/confusion_matrix.png` and `outputs/calibration.png`.
+> "Headline metric is **macro-F1**, not accuracy — in the wild this corpus skews ~50/30/20, so accuracy would reward ignoring the rare **argument** class. The fine-tuned model gets **98.1%** (macro-F1 0.981) and the confusion matrix has a single off-diagonal cell — the reaction we just saw."
+>
+> "Now the honest headline: the **Groq zero-shot baseline scored a perfect 100%** — even on the 120 boundary cases I deliberately built to be confusable. So fine-tuning did **not** beat the baseline. That's not a model failure — it's the data. Synthetic posts stay *pragmatically* unambiguous to a 70B model no matter how lexically tricky they look; surface confusion isn't real difficulty. The only way to make this comparison meaningful is genuine scraped Reddit data — which is exactly why the writeup recommends the OAuth path. The calibration plot adds one more real finding: the model is *underconfident* — 98% accurate but only ~53% average confidence — so its scores aren't a trustworthy ranking signal here."
 
 ---
 
-## Close (~15s)
-> "So: a working three-way discourse-quality classifier, an honest synthetic-data story because Reddit blocked scraping, and an evaluation built around the rare class that actually matters. That's TakeMeter."
+## Close (~20s)
+> "So: a working three-way classifier, a fully real and leakage-free local pipeline, and — most importantly — an honest result. The baseline won on synthetic data, and the report explains exactly why and what would change it. That intellectual honesty *is* the project. That's TakeMeter."
 
 ---
 
-**Checklist while recording:** [ ] 3–5 posts classified with visible confidence · [ ] one correct prediction explained · [ ] one incorrect prediction explained · [ ] macro-F1 rationale + confusion matrix + baseline comparison shown.
+**Checklist while recording:** [ ] 3–5 posts classified with visible confidence · [ ] one correct prediction explained · [ ] the one incorrect prediction explained · [ ] evaluation report shown: macro-F1 rationale + confusion matrix + the honest baseline result (baseline 100% vs fine-tune 98.1%) + calibration finding.
+
+**Do NOT say** the model beat the baseline — it didn't, and the honesty is the point.
