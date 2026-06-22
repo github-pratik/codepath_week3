@@ -86,15 +86,16 @@ def load_test_split(data_path):
     """
     Recreate the exact stratified TEST split used by train.py.
 
-    train.py performs a 70/15/15 stratified split with random_state=42. To get
-    the SAME held-out test rows here (and only the test rows — no leakage), we
-    replay that split deterministically:
+    train.py performs a 70/15/15 stratified split with random_state=42 in TWO
+    stages, and we must replay it IDENTICALLY here or the "test" rows will
+    overlap the model's training data (leakage):
 
-        1. Split off 15% as the test set, stratified on label, random_state=42.
-        2. (The remaining 85% becomes train+val in train.py — we never touch it.)
+        1. Carve off 30% (val+test) — test_size=0.30, stratified, random_state=42.
+        2. Split that 30% in half — test_size=0.50, stratified, random_state=42.
+           The second half is the TEST set; the first half is val.
 
-    Returning only the test slice guarantees the evaluator never sees anything
-    the model trained on.
+    Returning only that test slice guarantees the evaluator sees only rows the
+    model never trained on. This mirrors train.py.stratified_split exactly.
     """
     import pandas as pd
     from sklearn.model_selection import train_test_split
@@ -121,17 +122,22 @@ def load_test_split(data_path):
             f"{unknown}. Expected only {LABELS}."
         )
 
-    # Step 1: carve out the test set exactly as train.py does.
-    # train.py: first split off TEST (15%), stratified, random_state=42.
-    train_val_df, test_df = train_test_split(
+    # Stage 1: carve off 30% (val+test), stratified — exactly as train.py.
+    _train_df, temp_df = train_test_split(
         df,
-        test_size=TEST_SIZE,
+        test_size=0.30,
         random_state=RANDOM_STATE,
-        stratify=df["label"],
+        stratify=df["label"].tolist(),
     )
-    # train_val_df is intentionally unused here — it is the model's training
-    # territory and must not leak into evaluation.
-    del train_val_df
+    # Stage 2: split the held-out 30% in half -> val (15%) / test (15%).
+    _val_df, test_df = train_test_split(
+        temp_df,
+        test_size=0.50,
+        random_state=RANDOM_STATE,
+        stratify=temp_df["label"].tolist(),
+    )
+    # _train_df / _val_df are the model's territory and must not leak into eval.
+    del _train_df, _val_df
 
     test_df = test_df.reset_index(drop=True)
     return test_df
@@ -369,21 +375,36 @@ def main():
             f"F1={pc['f1']:.3f} (n={pc['support']})"
         )
 
-    # 5. Wrong predictions dump.
+    # 5. Per-example dump (ALL test rows) + wrong-prediction subset.
+    # per_example carries the softmax confidence + correctness for every test
+    # row, which the calibration stretch (scripts/calibration.py) consumes and
+    # which lets the README show a real mixed sample-classifications table.
+    per_example = []
     wrong_predictions = []
     for idx in range(len(texts)):
-        if y_true_ids[idx] != y_pred_ids[idx]:
-            wrong_predictions.append(
-                {
-                    "text": texts[idx],
-                    "true": ID2LABEL[y_true_ids[idx]],
-                    "pred": ID2LABEL[y_pred_ids[idx]],
-                    "confidence": round(float(confidences[idx]), 4),
-                }
-            )
+        correct = y_true_ids[idx] == y_pred_ids[idx]
+        row = {
+            "text": texts[idx],
+            "true": ID2LABEL[y_true_ids[idx]],
+            "pred": ID2LABEL[y_pred_ids[idx]],
+            "confidence": round(float(confidences[idx]), 4),
+            "correct": bool(correct),
+        }
+        per_example.append(row)
+        if not correct:
+            wrong_predictions.append(row)
     print(
         f"[evaluate] Wrong predictions: {len(wrong_predictions)} / {len(texts)}"
     )
+
+    # A small mixed sample for the README (a few correct, then any wrong),
+    # ordered so the highest-confidence correct calls lead.
+    correct_rows = sorted(
+        (r for r in per_example if r["correct"]),
+        key=lambda r: r["confidence"],
+        reverse=True,
+    )
+    sample_classifications = correct_rows[:3] + wrong_predictions[:2]
 
     # 6. Save confusion matrix PNG.
     cm_path = os.path.join(args.outputs, "confusion_matrix.png")
@@ -405,6 +426,9 @@ def main():
         },
         "model_path": os.path.abspath(args.model_path),
         "fine_tuned": metrics,
+        # Every test row with confidence + correctness (for calibration + samples).
+        "per_example": per_example,
+        "sample_classifications": sample_classifications,
         # Slot for the Groq llama-3.3-70b-versatile zero-shot baseline.
         # Populated by the baseline script / notebook section so this file holds
         # the full side-by-side comparison.

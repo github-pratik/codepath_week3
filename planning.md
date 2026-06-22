@@ -91,18 +91,18 @@ An emotional post that names a real technique but asserts no verdict. Fixes:
 
 **What actually happened (disclosed honestly): Reddit blocked every public `.json` request with HTTP 403** (anti-bot / unauthenticated-access denial). All four endpoints failed even with the descriptive UA and delay. This is the *expected* block scenario. Per the no-fabrication rule, **we did not invent scraped rows** — `data/raw_scraped.csv` contains only a header (`text,source`, 0 data rows), and the scraper is preserved and re-runnable if Reddit access is restored or an OAuth path is added.
 
-**Fallback that we actually shipped: a fully-disclosed synthetic corpus.** We generated 240 posts (`scripts/gen_synth_*.py`) written to deliberately exercise the taxonomy — including the hard boundary cases — and labeled them at generation time against the locked rules, then ran a validation/audit pass (`scripts/validate_dataset.py`). The combined file is `data/takemeter_dataset.csv` with columns `text,label,notes,source`.
+**Fallback that we actually shipped: a fully-disclosed synthetic corpus, in two layers.** We generated **240 clean exemplars** (`scripts/gen_synth_*.py`, 80/class) plus **120 adversarial boundary cases** (`data/synth_hard.csv`, 40/class) engineered to surface-resemble a neighbor class but labeled by the structural rule, then assembled + balanced (`scripts/build_dataset.py`) and validated (`scripts/validate_dataset.py`). The hard layer was added after a first run scored ~100% on both models — to make the task non-trivial. The combined file is `data/takemeter_dataset.csv` with columns `text,label,notes,source`.
 
 **Final label distribution (real counts):**
 
 | label | count | source |
 |----------|------:|-----------------------|
-| argument | 80 | synthetic (disclosed) |
-| opinion | 80 | synthetic (disclosed) |
-| reaction | 80 | synthetic (disclosed) |
-| **total**| **240** | 0 scraped / 240 synthetic |
+| argument | 120 (80 clean + 40 hard) | synthetic (disclosed) |
+| opinion | 120 (80 clean + 40 hard) | synthetic (disclosed) |
+| reaction | 120 (80 clean + 40 hard) | synthetic (disclosed) |
+| **total**| **360** | 0 scraped / 360 synthetic |
 
-A perfectly balanced 80/80/80 is *not* the natural Reddit distribution (which skews ~50/30/20 opinion/reaction/argument). We balanced on purpose so the model gets enough **argument** signal during training; the class imbalance reality is instead handled in *evaluation* by reporting macro-F1 and per-class argument metrics (see §5). The auditor verdict: **passed, no issues**.
+A perfectly balanced 120/120/120 is *not* the natural Reddit distribution (which skews ~50/30/20 opinion/reaction/argument). We balanced on purpose so the model gets enough **argument** and enough hard-boundary signal during training; the class imbalance reality is instead handled in *evaluation* by reporting macro-F1 and per-class metrics (see §5). The auditor verdict: **passed, no issues**.
 
 **Split:** stratified **70/15/15** train/val/test with a fixed `random_state=42` (`scripts/train.py`).
 
@@ -121,12 +121,12 @@ A perfectly balanced 80/80/80 is *not* the natural Reddit distribution (which sk
 
 ## 6. Definition of success (specific thresholds)
 
-All on a held-out test set (target ≥300 posts in the ideal corpus; our shipped split is the 15% test slice of the 240-post set, stratified across both classes/sources).
+All on a held-out test set: our shipped split is the 15% test slice (54 rows) of the 360-post set, stratified, `random_state=42`, verified disjoint from train.
 
 1. **Macro-F1 ≥ 0.75** — primary acceptance gate.
 2. **Overall accuracy ≥ 0.80.**
 3. **Argument F1 ≥ 0.70 with argument recall ≥ 0.75** — non-negotiable (rare, high-value class).
-4. **Beat the Groq zero-shot baseline by ≥ +0.10 absolute macro-F1.** Baseline (Llama-3.x prompted with these definitions, no fine-tuning) is expected ~0.55–0.65, because it over-calls *argument* on confidently-worded opinions and confuses opinion/reaction.
+4. **Beat the Groq zero-shot baseline by ≥ +0.10 absolute macro-F1.** Baseline (Llama-3.x prompted with these definitions, no fine-tuning) is expected ~0.55–0.65, because it over-calls *argument* on confidently-worded opinions and confuses opinion/reaction. _(Actual outcome: this prediction was wrong — on the synthetic corpus the baseline scored a perfect 1.000 macro-F1, so this criterion could not be met. See README §Intended-vs-learned for the analysis.)_
 5. **"Useful" floor:** macro-F1 ≥ 0.70 **AND** argument recall ≥ 0.70 is the minimum to ship. Between the floor and the 0.75 target → ships *with a documented limitation*.
 
 Actual numbers are produced on the Colab run and backfilled into the README — never guessed here.

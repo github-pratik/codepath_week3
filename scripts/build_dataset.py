@@ -106,6 +106,9 @@ GENERATORS = [
 ]
 
 RAW_SCRAPED = os.path.join(DATA_DIR, "raw_scraped.csv")
+# Multi-label set of deliberately HARD boundary cases (surface-resembles a
+# neighbor class but labeled by the structural rule). Columns: text,label,notes.
+HARD_FILE = os.path.join(DATA_DIR, "synth_hard.csv")
 DEFAULT_OUT = os.path.join(DATA_DIR, "takemeter_dataset.csv")
 
 
@@ -152,6 +155,37 @@ def load_synth(path, label):
     return out[FINAL_COLUMNS]
 
 
+def load_mixed_synth(path):
+    """Load a multi-label synthetic CSV [text, label, notes] and normalize.
+
+    Used for the hard-boundary set, which (unlike the per-label files) carries
+    rows of all three labels in one file. Rows whose label is outside the
+    taxonomy are dropped. ``source`` is set to 'synthetic'.
+    """
+    if not os.path.exists(path):
+        print(f"[build] no hard-cases file at {path} (skipping).")
+        return pd.DataFrame(columns=FINAL_COLUMNS)
+
+    df = pd.read_csv(path)
+    for col in ("text", "label"):
+        if col not in df.columns:
+            raise ValueError(f"{path} has no '{col}' column.")
+
+    df = df.copy()
+    df["label"] = df["label"].astype(str).str.strip().str.lower()
+    df = df[df["label"].isin(LABELS)]
+    if df.empty:
+        print(f"[build] {path} has no in-taxonomy rows (skipping).")
+        return pd.DataFrame(columns=FINAL_COLUMNS)
+
+    out = pd.DataFrame()
+    out["text"] = df["text"].astype(str)
+    out["label"] = df["label"]
+    out["notes"] = df["notes"].astype(str) if "notes" in df.columns else "synthetic-hard"
+    out["source"] = "synthetic"
+    return out[FINAL_COLUMNS]
+
+
 def load_labeled_scraped(path):
     """Load scraped rows ONLY if they already carry a valid taxonomy label.
 
@@ -193,6 +227,7 @@ def load_labeled_scraped(path):
 def assemble(include_scraped):
     """Concatenate all per-label sources into one frame (pre-balance)."""
     frames = [load_synth(SYNTH_FILES[label], label) for label in LABELS]
+    frames.append(load_mixed_synth(HARD_FILE))
     if include_scraped:
         frames.append(load_labeled_scraped(RAW_SCRAPED))
 

@@ -1,4 +1,5 @@
 {
+  "task": "TakeMeter — music discourse-quality classifier",
   "labels": [
     "argument",
     "opinion",
@@ -9,103 +10,548 @@
     "opinion": 1,
     "reaction": 2
   },
-  "test_size": 36,
-  "hyperparameters": {
-    "model": "distilbert-base-uncased",
-    "num_train_epochs": 3,
-    "learning_rate": 2e-05,
-    "train_batch_size": 16,
-    "max_length": 256,
-    "seed": 42
+  "split": {
+    "strategy": "stratified",
+    "random_state": 42,
+    "train_size": 0.7,
+    "val_size": 0.15,
+    "test_size": 0.15,
+    "num_test_examples": 54
   },
+  "model_path": "/Users/shashikant/Desktop/Codepath/week 3/ai201-project3-takemeter/model",
   "fine_tuned": {
-    "accuracy": 0.9722222222222222,
+    "accuracy": 0.9814814814814815,
     "per_class": {
       "argument": {
-        "precision": 0.9230769230769231,
-        "recall": 1.0,
-        "f1": 0.96,
-        "support": 12.0
-      },
-      "opinion": {
-        "precision": 1.0,
-        "recall": 0.9166666666666666,
-        "f1": 0.9565217391304348,
-        "support": 12.0
-      },
-      "reaction": {
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
-        "support": 12.0
+        "support": 18
+      },
+      "opinion": {
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "f1": 0.972972972972973,
+        "support": 18
+      },
+      "reaction": {
+        "precision": 1.0,
+        "recall": 0.9444444444444444,
+        "f1": 0.9714285714285714,
+        "support": 18
       }
     },
+    "macro_avg": {
+      "precision": 0.9824561403508771,
+      "recall": 0.9814814814814815,
+      "f1": 0.9814671814671815
+    },
+    "weighted_avg": {
+      "precision": 0.9824561403508772,
+      "recall": 0.9814814814814815,
+      "f1": 0.9814671814671814
+    },
+    "labels": [
+      "argument",
+      "opinion",
+      "reaction"
+    ],
     "confusion_matrix": [
       [
-        12,
+        18,
         0,
         0
       ],
       [
+        0,
+        18,
+        0
+      ],
+      [
+        0,
         1,
-        11,
-        0
-      ],
-      [
-        0,
-        0,
-        12
+        17
       ]
     ],
-    "wrong_examples": [
-      {
-        "text": "D'Angelo's Voodoo is the greatest R&B album of all time, full stop, no argument.",
-        "true": "opinion",
-        "pred": "argument"
-      }
-    ]
+    "num_test_examples": 54
   },
-  "baseline_groq_zero_shot": {
+  "per_example": [
+    {
+      "text": "King Crimson's 'Red' invented a chunk of metal because the title track's riff is built on tritones and stacked fifths played with that heavy, distorted Mellotron-and-guitar tone in 1974, years before Sabbath's heaviest material caught up.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6017,
+      "correct": true
+    },
+    {
+      "text": "Is Pet Sounds overrated? Genuinely no, because Brian stacked instruments you can't even name on first listen — bicycle bells, theremin, two basses tuned apart — and bounced them down on a mono board. That density per track is why it rewarded the studio-as-instrument era.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.5483,
+      "correct": true
+    },
+    {
+      "text": "The whole 'bedroom pop' sound is traceable to a few specific tools: heavily compressed lo-fi drum samples, the Juno-style chorus on the guitars, and vocals drenched in the same plate reverb preset. Clairo's early stuff and Boy Pablo sound like siblings because they're literally using the same DAW plugins and the same Mac mic.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6203,
+      "correct": true
+    },
+    {
+      "text": "Short version: In Rainbows sequences better than its peers because 'Nude' to 'Weird Fishes' moves from 63 to 158 bpm without a hard cut, the tempo ramps through 'Arpeggi'. That gradient is why side A feels like one breath.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.5873,
+      "correct": true
+    },
+    {
+      "text": "Mingus' The Black Saint and the Sinner Lady is the greatest jazz album ever, no debate.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.4777,
+      "correct": true
+    },
+    {
+      "text": "the sample flips at the halfway point and i made an audible 'oh' the first time, then played it back immediately to feel it again.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.4935,
+      "correct": true
+    },
+    {
+      "text": "the harp glissando that opens 'Emily' just transported me somewhere. I closed my eyes on the bus and missed my stop. zero regrets.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.5103,
+      "correct": true
+    },
+    {
+      "text": "Genuinely think Vespertine outdoes Homogenic because Björk built the beats out of micro-sounds — shuffled cards, foley clicks — so it plays at whisper volume and still has rhythm. Homogenic needed Mark Bell's big beats to carry it.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.5899,
+      "correct": true
+    },
+    {
+      "text": "the snare on 'When Doves Cry' is so dry and sudden it makes me jump a little even though I know it's coming. then I grin. Prince got me again.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.4904,
+      "correct": true
+    },
+    {
+      "text": "new single dropped at midnight and i've already played it fourteen times. the way the beat switches at the two minute mark short-circuits something in my brain. send help.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.5158,
+      "correct": true
+    },
+    {
+      "text": "Black Sabbath's Paranoid is overrated, Master of Reality is the real peak.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.5552,
+      "correct": true
+    },
+    {
+      "text": "Bon Iver lost the plot after For Emma and I'm tired of pretending otherwise.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.4558,
+      "correct": true
+    },
+    {
+      "text": "Ariana Grande is the best pure vocalist in pop right now, full stop.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.552,
+      "correct": true
+    },
+    {
+      "text": "listening to 'Pink + White' on a drive at sunset and when those background vocals come in I just started crying for no reason. Frank does this to me.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.4789,
+      "correct": true
+    },
+    {
+      "text": "the way the vocals get buried under the synth wash on the second chorus of this track, i felt it in my chest and had to replay it five times in a row. obsessed.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.4794,
+      "correct": true
+    },
+    {
+      "text": "the clean vocals break through after all that screaming and it hit me so hard i got chills, played that transition ten times in a row.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.3694,
+      "correct": true
+    },
+    {
+      "text": "Joni Mitchell's Blue is the best album ever made. It's just pure, it's honest, it's perfect. Every other singer-songwriter is downstream of it.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.4915,
+      "correct": true
+    },
+    {
+      "text": "Carrie & Lowell hits harder than Illinois because Sufjan dropped the brass and the big arrangements down to mostly fingerpicked guitar and double-tracked whisper vocals — the grief has nowhere to hide behind a horn section.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.5401,
+      "correct": true
+    },
+    {
+      "text": "hearing the cello drone underneath 'Svefn-g-englar' in a dark room and I swear I dissociated for nine minutes in the best way. came back a different person.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.5324,
+      "correct": true
+    },
+    {
+      "text": "just heard the trumpet on 'Blue in Green' for the first time properly and I had to sit down. so much sadness in like four notes. wow.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.5323,
+      "correct": true
+    },
+    {
+      "text": "Daft Punk's 'Discovery' sounds the way it does because they sampled obscure 70s and 80s disco and funk records and filtered them heavily — 'One More Time' is built on a flipped Eddie Johns sample run through a sidechained filter sweep. The whole 'French touch' sound is a production method (filter-house) as much as a genre.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6366,
+      "correct": true
+    },
+    {
+      "text": "People call Slowdive's 'Souvlaki' the definitive shoegaze record but the guitar tone owes more to Brian Eno than to My Bloody Valentine. Eno co-wrote and played on 'Sing' and 'Here She Comes', and you can hear his ambient texture work in the way the reverb tails sit above the rhythm rather than smearing into it the way Kevin Shields' glide-guitar does on 'Loveless'.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6176,
+      "correct": true
+    },
+    {
+      "text": "Black metal's 'cold' sound is a deliberate production choice, not a limitation. Bands like Darkthrone on 'Transilvanian Hunger' recorded with trebly, bass-light guitar tone and buried the drums under a wash of distortion to create that thin, hypnotic blur. A modern hi-fi mix actively destroys the effect, which is why purists reject polished production.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6253,
+      "correct": true
+    },
+    {
+      "text": "Nas is overrated, Illmatic was a fluke and the rest of his run is forgettable.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.5614,
+      "correct": true
+    },
+    {
+      "text": "Charli's pop instincts are unmatched and BRAT proved it — the album went number one in the UK and spawned a whole summer aesthetic. Nobody else is operating on her level right now.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.434,
+      "correct": true
+    },
+    {
+      "text": "The reason '90s R&B and 2010s R&B sound so different comes down to drum programming and chord choices: New Jack Swing used swung 16th hi-hats and bright major-7 chords, while the alt-R&B wave (Frank Ocean, Miguel) slows the tempo, uses sparse trap-influenced drums, and leans on minor and suspended voicings. It's a measurable harmonic and rhythmic shift.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6252,
+      "correct": true
+    },
+    {
+      "text": "the drop in 'Xtal' still gets me every single time. that little vocal sample that loops. instant serotonin, I don't know what to tell you.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.4922,
+      "correct": true
+    },
+    {
+      "text": "Vampire Weekend's Modern Vampires is their best by a mile. It's just so cohesive and grown-up compared to the preppy early stuff. Everything clicks.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.42,
+      "correct": true
+    },
+    {
+      "text": "Lana Del Rey is the most important songwriter of the 2010s, full stop. Norman Rockwell sealed it. Everyone copies her now whether they admit it or not.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.483,
+      "correct": true
+    },
+    {
+      "text": "Arctic Monkeys' Tranquility Base is their best, easily. It's the most ambitious and weird thing they've done, a total left turn. Brave and brilliant.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.4668,
+      "correct": true
+    },
+    {
+      "text": "Beyoncé's RENAISSANCE is the album of the decade. It's a love letter to house and ballroom, it's flawless, every track is a moment. Untouchable.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.4375,
+      "correct": true
+    },
+    {
+      "text": "The Caretaker's Everywhere at the End of Time is doing something no other ambient record does: each stage degrades the same 1930s ballroom samples further with tape hiss and looping artifacts, so the format literally enacts dementia. The concept is inseparable from the production.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.596,
+      "correct": true
+    },
+    {
+      "text": "Tame Impala's later stuff is overrated. Kevin does everything himself, sure, but The Slow Rush is just glossy nothing. Lonerism was the ceiling.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.4518,
+      "correct": true
+    },
+    {
+      "text": "the moment in 'Jubilee Street' where Nick Cave goes 'I'm transforming, I'm vibrating' and the strings just keep building and never resolve — I get goosebumps and a little scared every time.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.3988,
+      "correct": true
+    },
+    {
+      "text": "Nah, Madvillainy is overrated... is what I'd say if I were wrong. The reason it works is the track lengths — most songs are under two minutes and end before the loop gets stale, so Madlib never has to develop a beat he can't develop.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.4905,
+      "correct": true
+    },
+    {
+      "text": "this glittery little pop song just made me grin so hard my face hurts. been on repeat since breakfast. pure serotonin.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.506,
+      "correct": true
+    },
+    {
+      "text": "The Velvet Underground's 'White Light/White Heat' is intentionally distorted because they overloaded the recording console into clipping and refused to fix it, so 'Sister Ray' is 17 minutes of an organ and guitar fighting for the same overdriven signal. That noise-as-content approach is the direct ancestor of every no-wave and noise-rock band after.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.5957,
+      "correct": true
+    },
+    {
+      "text": "the encore tonight, just her and a piano, no mic, whole crowd dead silent. i was openly weeping and so was the guy next to me. don't know what just happened to me.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.5128,
+      "correct": true
+    },
+    {
+      "text": "The reason a Dilla beat feels 'drunk' is that he programmed the hi-hats and snare off the quantize grid by hand, so the snare lands a few milliseconds late while the kick stays locked. On 'Donuts' that intentional timing conflict between layers is what creates the wobble — it's a deliberate de-quantizing, not sloppiness.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.5835,
+      "correct": true
+    },
+    {
+      "text": "The Smiths sound the way they do entirely because Johnny Marr layered jangly arpeggiated Rickenbacker parts in compound rhythms while Morrissey sang against the grain of the beat, so the guitar and voice almost never land on the same accent.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6163,
+      "correct": true
+    },
+    {
+      "text": "The Smiths are overrated and the whole legend around them is bigger than the music.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.5789,
+      "correct": true
+    },
+    {
+      "text": "To Pimp a Butterfly is denser than DAMN. because Kendrick recorded live with players like Thundercat and Kamasi rather than to programmed beats, so the rhythms breathe and rush. Swap that out and 'For Free?' literally couldn't exist.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.5082,
+      "correct": true
+    },
+    {
+      "text": "Talking Heads' Remain in Light is overrated and Fear of Music is the better album.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.5164,
+      "correct": true
+    },
+    {
+      "text": "heard the opening drum fill of a song from my childhood in a grocery store and just froze in the cereal aisle with tears welling up. embarrassing. worth it.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.528,
+      "correct": true
+    },
+    {
+      "text": "Steve Lacy is the most overrated guy in this whole scene. One viral TikTok song and suddenly he's a genius? His stuff is mid and the hype proves nothing.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.4818,
+      "correct": true
+    },
+    {
+      "text": "the kick drum on 'Windowlicker' is so fat it rattled my ribcage at the show and I just started laughing with joy. unreal physical experience.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.4914,
+      "correct": true
+    },
+    {
+      "text": "Talk Talk's 'Spirit of Eden' basically invented post-rock by recording hours of improvisation in a darkened studio and then editing tiny fragments into compositions. The silence and space on 'I Believe in You' — instruments dropping out entirely for bars — is an editing aesthetic that Slint and Bark Psychosis picked up directly.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6324,
+      "correct": true
+    },
+    {
+      "text": "Slipknot are mid and never made a single album worth defending.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.5537,
+      "correct": true
+    },
+    {
+      "text": "Kendrick is the greatest rapper alive and it's not even a debate. Pulitzer, the catalog, the consistency. Everybody else is competing for second.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.4785,
+      "correct": true
+    },
+    {
+      "text": "midnight release and i'm already ugly crying to the closing track. the strings at the end? absolutely demolished. goodnight i'm done.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.5166,
+      "correct": true
+    },
+    {
+      "text": "obsessed obsessed obsessed cannot stop playing this.",
+      "true": "reaction",
+      "pred": "opinion",
+      "confidence": 0.4362,
+      "correct": false
+    },
+    {
+      "text": "the algorithm finally did something right and served me this track and the chorus hit and i just sat there mouth open. instantly added to every playlist.",
+      "true": "reaction",
+      "pred": "reaction",
+      "confidence": 0.5197,
+      "correct": true
+    },
+    {
+      "text": "Harry Styles is overrated and only gets praise because of who his fans are.",
+      "true": "opinion",
+      "pred": "opinion",
+      "confidence": 0.5679,
+      "correct": true
+    },
+    {
+      "text": "'Thriller' still bangs because of the rhythm section discipline: Quincy Jones kept the arrangements sparse so each element has space, and the bassline on 'Billie Jean' plays the same figure for the whole song without a single fill, which is what makes the groove feel hypnotic and locked. Restraint, not maximalism, is the production thesis.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6357,
+      "correct": true
+    }
+  ],
+  "sample_classifications": [
+    {
+      "text": "Daft Punk's 'Discovery' sounds the way it does because they sampled obscure 70s and 80s disco and funk records and filtered them heavily — 'One More Time' is built on a flipped Eddie Johns sample run through a sidechained filter sweep. The whole 'French touch' sound is a production method (filter-house) as much as a genre.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6366,
+      "correct": true
+    },
+    {
+      "text": "'Thriller' still bangs because of the rhythm section discipline: Quincy Jones kept the arrangements sparse so each element has space, and the bassline on 'Billie Jean' plays the same figure for the whole song without a single fill, which is what makes the groove feel hypnotic and locked. Restraint, not maximalism, is the production thesis.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6357,
+      "correct": true
+    },
+    {
+      "text": "Talk Talk's 'Spirit of Eden' basically invented post-rock by recording hours of improvisation in a darkened studio and then editing tiny fragments into compositions. The silence and space on 'I Believe in You' — instruments dropping out entirely for bars — is an editing aesthetic that Slint and Bark Psychosis picked up directly.",
+      "true": "argument",
+      "pred": "argument",
+      "confidence": 0.6324,
+      "correct": true
+    },
+    {
+      "text": "obsessed obsessed obsessed cannot stop playing this.",
+      "true": "reaction",
+      "pred": "opinion",
+      "confidence": 0.4362,
+      "correct": false
+    }
+  ],
+  "baseline": {
     "model": "llama-3.3-70b-versatile",
+    "method": "zero-shot prompt (Groq)",
     "accuracy": 1.0,
     "per_class": {
       "argument": {
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
-        "support": 12.0
+        "support": 18
       },
       "opinion": {
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
-        "support": 12.0
+        "support": 18
       },
       "reaction": {
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
-        "support": 12.0
+        "support": 18
       }
+    },
+    "macro_avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "weighted_avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "confusion_matrix": [
       [
-        12,
+        18,
         0,
         0
       ],
       [
         0,
-        12,
+        18,
         0
       ],
       [
         0,
         0,
-        12
+        18
       ]
     ],
-    "wrong_examples": [],
-    "unparseable_count": 0
-  }
+    "labels": [
+      "argument",
+      "opinion",
+      "reaction"
+    ],
+    "num_test_examples": 54,
+    "unparseable_count": 0,
+    "wrong_examples": []
+  },
+  "wrong_predictions": [
+    {
+      "text": "obsessed obsessed obsessed cannot stop playing this.",
+      "true": "reaction",
+      "pred": "opinion",
+      "confidence": 0.4362,
+      "correct": false
+    }
+  ]
 }

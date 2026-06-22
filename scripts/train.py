@@ -233,7 +233,7 @@ def main() -> None:
         per_device_train_batch_size=args.batch_size,   # default 16
         per_device_eval_batch_size=max(args.batch_size, 32),
         weight_decay=0.01,
-        warmup_ratio=0.1,
+        warmup_steps=10,
         logging_steps=10,
         eval_strategy="epoch",
         save_strategy="epoch",
@@ -249,7 +249,7 @@ def main() -> None:
         args=training_args,
         train_dataset=train_ds,
         eval_dataset=val_ds,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,  # transformers >=5 renamed `tokenizer`
         compute_metrics=compute_metrics,
     )
 

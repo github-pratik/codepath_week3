@@ -1,28 +1,29 @@
 # TakeMeter — Systematic Error Patterns
 
-- Wrong predictions analyzed: **1**
+- Test examples: **54** | Wrong: **1** | Accuracy: **0.9815**
+- Avg confidence WHEN WRONG: **0.436** | high-confidence (≥ 0.80) errors: **0**
 
 ## Biggest systematic failure mode
 
-**`opinion` → `argument`** dominates: **1 / 1** errors (**100.0%** of all misses).
+**`reaction` → `opinion`** dominates: **1 / 1** errors (**100.0%** of all misses).
 
-- Lexical fingerprint of this pair: `bounded_superlative` (1).
+- Lexical fingerprint of this pair: `raw_affect` (1).
 - Most of these misses are **short** posts.
-- Likely root cause: the model over-credits any named musical referent (production, mix, bassline) as proof, promoting fig-leaf reasons to genuine arguments.
+- Likely root cause: bare intensifiers ('so good', 'unreal') are being mistaken for bounded rankings, inventing a verdict where there is only affect.
 
 ## Directional confusion (true → pred), ranked
 
 | rank | true → pred | count | % of errors |
 |---|---|---|---|
-| 1 | `opinion` → `argument` | 1 | 100.0% |
+| 1 | `reaction` → `opinion` | 1 | 100.0% |
 
 ## Which true label loses the most
 
 | true label | errors | support | error rate |
 |---|---|---|---|
-| `argument` | 0 | 12.0 | 0.0% |
-| `opinion` | 1 | 12.0 | 8.3% |
-| `reaction` | 0 | 12.0 | 0.0% |
+| `argument` | 0 | 18 | 0.0% |
+| `opinion` | 0 | 18 | 0.0% |
+| `reaction` | 1 | 18 | 5.6% |
 
 ## Length skew
 
@@ -33,10 +34,10 @@
 
 | signal family | misses containing it |
 |---|---|
-| `bounded_superlative` | 1 |
+| `raw_affect` | 1 |
 
 ## Representative misses (top pairs)
 
-### `opinion` → `argument`
-- (conf n/a, 14w) "D'Angelo's Voodoo is the greatest R&B album of all time, full stop, no argument."
+### `reaction` → `opinion`
+- (conf 0.436, 7w) "obsessed obsessed obsessed cannot stop playing this."
 

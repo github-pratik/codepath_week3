@@ -177,10 +177,12 @@ def build_blocks(results):
 
     confusion_matrix = _confusion_table(fine.get("confusion_matrix"), labels)
 
-    # Misclassifications live under the fine-tuned model's "wrong_examples"
-    # (older runs used a top-level "wrong_predictions" key).
+    # Prefer the mixed sample set (a few correct + any wrong, with confidences);
+    # fall back to the misclassification list (top-level or under fine_tuned).
     samples = _samples_table(
-        results.get("wrong_predictions") or fine.get("wrong_examples")
+        results.get("sample_classifications")
+        or results.get("wrong_predictions")
+        or fine.get("wrong_examples")
     )
 
     return {
