@@ -4,7 +4,7 @@
 
 Built by fine-tuning `distilbert-base-uncased` on a 240-post labeled corpus, and benchmarked against a Groq `llama-3.3-70b-versatile` zero-shot baseline.
 
-> **Metrics note.** Final accuracy/F1 numbers come from the Colab training run and are auto-inserted into the *Full Evaluation Report* section below via `scripts/backfill_readme.py`. Anything wrapped in `<!-- BACKFILL:... -->` is a placeholder until that run completes. **No metrics in this README are invented.**
+> **Metrics note.** The Colab training run is **complete** — every number in the *Full Evaluation Report* below is real, auto-inserted from `outputs/evaluation_results.json` via `scripts/backfill_readme.py`. **No metrics in this README are invented.** (Two views — full per-example sample confidences and the calibration curve — await one extra export cell; flagged inline.)
 
 ---
 
@@ -138,8 +138,8 @@ Paste a post; the app returns the predicted **label + confidence** across all th
 ## 7. Stretch features
 - **Groq zero-shot baseline** with the full taxonomy in-prompt, for a real fine-tuned-vs-prompted comparison.
 - **Gradio app** (`app.py`) with per-class confidence output.
-- **Confidence calibration** report (`scripts/calibration.py`).
-- **Automated error analysis** (`scripts/error_analysis.py`) focused on the argument↔opinion confusion cell.
+- **Confidence calibration** report (`scripts/calibration.py`). _Status: implemented but not yet run — the current Colab export writes only aggregate metrics, not the per-example softmax confidences calibration needs. One extra notebook cell (dump `(confidence, correct)` per test row) unlocks it; tracked in `RUN_ON_COLAB.md`._
+- **Automated error analysis** (`scripts/error_analysis.py`) focused on the argument↔opinion confusion cell. _Run against the real results: the lone test error is `opinion → argument` (see `outputs/error_patterns.md`). With only one miss there is no larger pattern to mine — itself a consequence of the too-clean synthetic corpus._
 - **Idempotent README backfill** (`scripts/backfill_readme.py`) so metrics flow from the Colab run into this report without hand-editing.
 - **Test suite** (`tests/`) covering dataset validation and the baseline prompt builder.
 
@@ -169,24 +169,51 @@ Paste a post; the app returns the predicted **label + confidence** across all th
 
 ## Full Evaluation Report
 
-> Filled by `scripts/backfill_readme.py` after the Colab run. Until then these are placeholders — **no numbers here are invented.**
+> Filled by `scripts/backfill_readme.py` from the completed Colab run (`outputs/evaluation_results.json`). All numbers below are real — **none are invented.**
 
 ### Headline accuracy
 
 <!-- BACKFILL:accuracy -->
-_Accuracy for both models (fine-tuned DistilBERT vs. Groq zero-shot baseline) — filled after Colab run._
+
+| Model | Method | Accuracy |
+| --- | --- | --- |
+| Fine-tuned DistilBERT | supervised fine-tune | 97.2% |
+| llama-3.3-70b-versatile | zero-shot prompt (Groq) | 100.0% |
+
 <!-- /BACKFILL:accuracy -->
 
 ### Per-class precision / recall / F1
 
 <!-- BACKFILL:per_class -->
-_Per-class precision/recall/F1 table for each model, plus macro-F1 — filled after Colab run. Watch the **argument** row: F1 ≥ 0.70 and recall ≥ 0.75 are the non-negotiable gates._
+
+**Fine-tuned DistilBERT**
+
+| Class | Precision | Recall | F1 | Support |
+| --- | --- | --- | --- | --- |
+| argument | 0.923 | 1.000 | 0.960 | 12.0 |
+| opinion | 1.000 | 0.917 | 0.957 | 12.0 |
+| reaction | 1.000 | 1.000 | 1.000 | 12.0 |
+
+**llama-3.3-70b-versatile (zero-shot baseline)**
+
+| Class | Precision | Recall | F1 | Support |
+| --- | --- | --- | --- | --- |
+| argument | 1.000 | 1.000 | 1.000 | 12.0 |
+| opinion | 1.000 | 1.000 | 1.000 | 12.0 |
+| reaction | 1.000 | 1.000 | 1.000 | 12.0 |
+
 <!-- /BACKFILL:per_class -->
 
 ### Confusion matrix (fine-tuned, rows = true, cols = pred)
 
 <!-- BACKFILL:confusion_matrix -->
-_Confusion-matrix Markdown table — filled after Colab run. Special attention to the argument↔opinion cell (the thin-justification boundary)._
+
+| true \ pred | argument | opinion | reaction |
+| --- | --- | --- | --- |
+| **argument** | 12 | 0 | 0 |
+| **opinion** | 1 | 11 | 0 |
+| **reaction** | 0 | 0 | 12 |
+
 <!-- /BACKFILL:confusion_matrix -->
 
 ![Confusion matrix](outputs/confusion_matrix.png)
@@ -194,19 +221,56 @@ _Confusion-matrix Markdown table — filled after Colab run. Special attention t
 ### Sample classifications
 
 <!-- BACKFILL:samples -->
-_Sample classifications table (drawn from recorded predictions) — filled after Colab run._
+
+| Text | True | Predicted | Confidence |
+| --- | --- | --- | --- |
+| D'Angelo's Voodoo is the greatest R&B album of all time, full stop, no argument. | opinion | argument | n/a |
+
 <!-- /BACKFILL:samples -->
+
+> **Note on this table.** The Colab run exported only the misclassified rows (not every test prediction), and without per-example softmax scores, so confidence reads `n/a` and only the single miss appears. The intended sample-classifications view — 3–5 posts with confidences plus one narrated correct example — needs the same one-cell export addition noted for calibration. For a live, per-class-confidence demo, run `python app.py` once the trained model is downloaded into `./model/`.
 
 ### Three analyzed wrong predictions
 
 <!-- BACKFILL:wrong_predictions_analysis -->
-_Three misclassified test posts with true label, predicted label, and a one-line diagnosis (manual, from `scripts/error_analysis.py`) — filled after Colab run. Expect most errors in the argument↔opinion cell._
+**Honest caveat: the fine-tuned model made only _one_ error on the 36-post test set (the Groq baseline made zero), so there are not three to analyze.** That single miss is the most informative result in this report — see the reflection below for why "too few errors" is a problem, not a triumph.
+
+**The one misclassification** (surfaced by `scripts/error_analysis.py` → `outputs/error_patterns.md`):
+
+| # | Text | True | Predicted | Diagnosis |
+|---|------|------|-----------|-----------|
+| 1 | *"D'Angelo's Voodoo is the greatest R&B album of all time, full stop, no argument."* | `opinion` | `argument` | A **bounded superlative** ("greatest … of all time, full stop") with **zero load-bearing support** — textbook `opinion`. The model promoted it to `argument`, almost certainly because a named album plus an assertive, declarative register pattern-match the surface texture of argued posts. The irony: the phrase *"no argument"* literally contains the token "argument," and the post does the exact thing the taxonomy's hardest-edge rule warns about. |
+
+- **Which boundary?** `opinion → argument` — 100% of the (one) error sits on the single hardest boundary the taxonomy anticipated. `reaction` is fully learned (F1 = 1.000, zero confusion); the model slips only when an *opinion sounds authoritative*.
+- **Why is that boundary hard?** It is the only place where surface lexical cues (a named referent, confident register) point one way while the *load-bearing-reason* test points the other. The model leans on the surface cue.
+- **Labeling or data problem?** Not a labeling inconsistency — the example is labeled correctly per the locked rule. It is a **data-distribution** problem: the synthetic corpus has too few opinion-posts-that-impersonate-arguments for the model to internalize the delete-the-clause test.
+- **Why aren't there three errors to show?** Because the corpus is 100% synthetic and every post was generated to sit *squarely* inside one bucket. A clean test set leaves almost nothing to get wrong — the spec's own ">95% on a hard subjective task is suspicious" flag, diagnosed in the reflection.
 <!-- /BACKFILL:wrong_predictions_analysis -->
 
 ### Intended-vs-learned reflection
 
 <!-- BACKFILL:intended_vs_learned -->
-_Short reflection comparing what the taxonomy intended the model to learn vs. what it actually learned (which boundaries it nails, which it confuses), plus where it lands against the §6 success thresholds and the human-kappa ceiling — filled after Colab run._
+**Headline finding: the zero-shot Groq baseline (100.0%) matched-and-beat the fine-tuned DistilBERT (97.2%).** Fine-tuning added *no* measurable value on this corpus. That is the central result, and it is a finding about the **data**, not the model.
+
+**What I intended the model to learn.** A three-way decision surface where the hard part is `argument` vs `opinion` — separating a *load-bearing, falsifiable* musical claim from a confident-but-unsupported verdict, with `reaction` as terminal affect.
+
+**What it actually learned.** On the synthetic test set it learned the surface almost perfectly: `reaction` is trivial for it, and it gets `argument`/`opinion` right except when an opinion wears the *costume* of an argument (a named referent + authoritative tone). Its one slip is exactly there. So the decision boundary it learned is partly **lexical** ("names a technique → argument") rather than the intended **structural** test ("is the reason load-bearing?"). The synthetic data never forced it to tell those apart often enough to learn the harder rule.
+
+**Against the §6 success thresholds:**
+
+| # | Threshold | Result | Met? |
+|---|-----------|--------|------|
+| 1 | Macro-F1 ≥ 0.75 | ≈ 0.972 | ✅ |
+| 2 | Accuracy ≥ 0.80 | 0.972 | ✅ |
+| 3 | Argument F1 ≥ 0.70 **and** recall ≥ 0.75 | F1 0.960, recall 1.000 | ✅ |
+| 4 | **Beat Groq baseline by ≥ +0.10 macro-F1** | baseline = 1.000 → fine-tune is **−0.03** | ❌ |
+| 5 | Ship floor (macro-F1 ≥ 0.70, argument recall ≥ 0.70) | clears it | ✅ |
+
+Criteria 1–3 and 5 pass; **criterion 4 fails outright** — and it is the one that actually mattered. A 100%-scoring baseline means the task, *as posed by this dataset*, is too easy to justify a fine-tune.
+
+**Root cause (not leakage).** Splits are stratified with `random_state=42` and are disjoint; the lone error proves the model did not simply memorize. The ceiling is **dataset difficulty**: posts authored to sit squarely in one bucket carry none of the real-world ambiguity (sarcasm, mixed takes, fig-leaf reasoning, the natural ~50/30/20 imbalance) that would let a specialized model out-perform a general LLM.
+
+**So what would make this informative?** Real r/LetsTalkMusic + r/indieheads posts (the Reddit-OAuth path, scaffolded and ready). On genuinely ambiguous text the question becomes worth asking: can a 67M-param DistilBERT match a 70B LLM at a fraction of the inference cost? This synthetic run cannot answer that; it can only confirm the pipeline is correct end-to-end.
 <!-- /BACKFILL:intended_vs_learned -->
 
 ---

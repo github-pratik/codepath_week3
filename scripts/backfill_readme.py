@@ -147,7 +147,13 @@ def _samples_table(wrong_predictions, limit=8):
 def build_blocks(results):
     """Map block-name -> rendered Markdown content from the results JSON."""
     fine = results.get("fine_tuned", {}) or {}
-    base = results.get("baseline", {}) or {}
+    # The evaluate/notebook step writes the baseline under one of these keys.
+    base = (
+        results.get("baseline")
+        or results.get("baseline_groq_zero_shot")
+        or results.get("baseline_groq")
+        or {}
+    )
     labels = results.get("labels", LABELS) or LABELS
 
     base_model = base.get("model", "llama-3.3-70b-versatile")
@@ -171,7 +177,11 @@ def build_blocks(results):
 
     confusion_matrix = _confusion_table(fine.get("confusion_matrix"), labels)
 
-    samples = _samples_table(results.get("wrong_predictions"))
+    # Misclassifications live under the fine-tuned model's "wrong_examples"
+    # (older runs used a top-level "wrong_predictions" key).
+    samples = _samples_table(
+        results.get("wrong_predictions") or fine.get("wrong_examples")
+    )
 
     return {
         "accuracy": accuracy,

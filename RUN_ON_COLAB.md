@@ -47,6 +47,28 @@ Run each section top to bottom (do not skip):
 - [ ] This replaces the `<!-- BACKFILL:accuracy -->`, `per_class`, `confusion_matrix`, and `samples` blocks in `README.md` with real tables. (It's idempotent — safe to re-run.)
 - [ ] Manually fill the two analysis blocks (`wrong_predictions_analysis`, `intended_vs_learned`) using `scripts/error_analysis.py` output.
 
+### 6b. (Optional but recommended) export per-example confidences
+The first run exports only aggregate metrics + the misclassified rows, so the
+**confidence calibration** stretch (`scripts/calibration.py`) and the full
+**sample-classifications** table can't be filled. To unlock both, add ONE cell at
+the end of Section 6 before re-running it, then re-download `evaluation_results.json`:
+
+```python
+import json, numpy as np
+# `probs` = softmax over the test set (N x 3); `y_true`, `y_pred` = label ids; `texts` = test texts
+conf = probs.max(axis=1)
+per_example = [
+    {"text": t, "true": ID2LABEL[int(a)], "pred": ID2LABEL[int(p)],
+     "confidence": float(c), "correct": bool(a == p)}
+    for t, a, p, c in zip(texts, y_true, y_pred, conf)
+]
+results["fine_tuned"]["per_example"] = per_example          # for calibration.py
+results["fine_tuned"]["wrong_examples"] = [e for e in per_example if not e["correct"]]
+results["fine_tuned"]["sample_classifications"] = per_example[:5]  # for the README samples table
+json.dump(results, open("evaluation_results.json", "w"), indent=2)
+```
+Then re-run `python scripts/backfill_readme.py` and `python scripts/calibration.py`.
+
 ### 7. Record the demo
 - [ ] Follow **`DEMO_SCRIPT.md`** to record the 3–5 minute walkthrough.
 

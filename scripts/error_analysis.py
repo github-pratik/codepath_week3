@@ -186,7 +186,12 @@ def safe_label(value):
 
 def analyze(data, top_examples):
     """Crunch the wrong-predictions list into systematic patterns."""
-    wrong = data.get("wrong_predictions", [])
+    # The notebook dumps misclassifications under fine_tuned.wrong_examples;
+    # older evaluate.py runs used a top-level wrong_predictions key.
+    wrong = data.get("wrong_predictions")
+    if not wrong:
+        ft = data.get("fine_tuned") or {}
+        wrong = ft.get("wrong_examples", []) if isinstance(ft, dict) else []
     if not isinstance(wrong, list):
         wrong = []
 
